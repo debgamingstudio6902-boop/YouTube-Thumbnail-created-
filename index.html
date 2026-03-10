@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Creator Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+font-family:Poppins;
+background:#0f0f0f;
+color:white;
+margin:0;
+padding:0;
+display:flex;
+justify-content:center;
+}
+
+.container{
+width:95%;
+max-width:500px;
+margin-top:20px;
+}
+
+.card{
+background:#1b1b1b;
+padding:20px;
+margin-bottom:20px;
+border-radius:15px;
+box-shadow:0 0 15px rgba(0,0,0,0.4);
+}
+
+h2{
+margin-top:0;
+}
+
+input, textarea{
+width:100%;
+padding:12px;
+border-radius:10px;
+border:none;
+margin-top:10px;
+font-size:14px;
+outline:none;
+background:#2a2a2a;
+color:white;
+}
+
+textarea{
+height:120px;
+resize:none;
+}
+
+button{
+margin-top:10px;
+padding:12px;
+width:100%;
+border-radius:10px;
+background:transparent;
+color:white;
+border:2px solid #ff0033;
+font-weight:bold;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+background:#ff0033;
+transform:scale(1.05);
+}
+
+button:active{
+transform:scale(0.95);
+}
+
+canvas{
+margin-top:15px;
+width:100%;
+border-radius:10px;
+}
+
+.copy{
+border-color:#00e0ff;
+}
+
+.copy:hover{
+background:#00e0ff;
+}
+
+.download{
+border-color:#00ff88;
+}
+
+.download:hover{
+background:#00ff88;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="card">
+<h2>🎬 Thumbnail Generator</h2>
+
+<input id="thumbText" placeholder="Thumbnail text">
+
+<input id="bgColor" type="color" value="#ff0000">
+
+<button onclick="generateThumbnail()">Generate Thumbnail</button>
+
+<canvas id="canvas" width="1280" height="720"></canvas>
+
+<button class="download" onclick="downloadThumbnail()">Download Thumbnail</button>
+
+</div>
+
+
+<div class="card">
+<h2>📝 Title Generator</h2>
+
+<input id="topic" placeholder="Enter video topic">
+
+<button onclick="generateTitle()">Generate Title</button>
+
+<textarea id="titleOutput"></textarea>
+
+<button class="copy" onclick="copyText('titleOutput')">Copy Title</button>
+
+</div>
+
+
+<div class="card">
+<h2>📄 Description Generator</h2>
+
+<input id="descTopic" placeholder="Enter video topic">
+
+<button onclick="generateDescription()">Generate Description</button>
+
+<textarea id="descOutput"></textarea>
+
+<button class="copy" onclick="copyText('descOutput')">Copy Description</button>
+
+</div>
+
+</div>
+
+
+<script>
+
+function generateThumbnail(){
+
+let canvas=document.getElementById("canvas");
+let ctx=canvas.getContext("2d");
+
+let text=document.getElementById("thumbText").value;
+let color=document.getElementById("bgColor").value;
+
+ctx.fillStyle=color;
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="white";
+ctx.font="bold 90px Poppins";
+ctx.textAlign="center";
+
+wrapText(ctx,text,canvas.width/2,360,1100,100);
+
+}
+
+function wrapText(ctx,text,x,y,maxWidth,lineHeight){
+
+let words=text.split(' ');
+let line='';
+
+for(let n=0;n<words.length;n++){
+
+let testLine=line+words[n]+' ';
+let metrics=ctx.measureText(testLine);
+let testWidth=metrics.width;
+
+if(testWidth>maxWidth && n>0){
+
+ctx.fillText(line,x,y);
+line=words[n]+' ';
+y+=lineHeight;
+
+}else{
+line=testLine;
+}
+
+}
+
+ctx.fillText(line,x,y);
+
+}
+
+function downloadThumbnail(){
+
+let canvas=document.getElementById("canvas");
+let link=document.createElement('a');
+
+link.download="thumbnail.png";
+link.href=canvas.toDataURL();
+
+link.click();
+
+}
+
+function generateTitle(){
+
+let topic=document.getElementById("topic").value;
+
+let titles=[
+"Top 5 "+topic+" Tricks You Must Know",
+topic+" Hidden Features Nobody Talks About",
+"Best "+topic+" Tips For Beginners",
+topic+" Secrets That Will Surprise You",
+"Ultimate Guide To "+topic
+];
+
+document.getElementById("titleOutput").value=titles[Math.floor(Math.random()*titles.length)];
+
+}
+
+function generateDescription(){
+
+let topic=document.getElementById("descTopic").value;
+
+let desc=
+"In this video we talk about "+topic+".\n\n"+
+"You will learn useful tips, hidden tricks and important features related to "+topic+".\n\n"+
+"Watch till the end so you don't miss anything.\n\n"+
+"Subscribe for more tech videos.\n\n"+
+"#"+topic.replace(/\s/g,'')+" #tech #youtube";
+
+document.getElementById("descOutput").value=desc;
+
+}
+
+function copyText(id){
+
+let text=document.getElementById(id);
+
+text.select();
+document.execCommand("copy");
+
+alert("Copied");
+
+}
+
+</script>
+
+</body>
+</html>
